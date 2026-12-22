@@ -6,9 +6,12 @@
 
 Reads one line of lowercase letters from `/input/<id>.in` and writes its
 run-length encoding (`aaabbc` -> `a3b2c1`) to `/output/<id>.out`, as fast as
-pure Python 3.13 allows. The strategy adapts to the input: a single run is
-answered by a C-speed equality check; inputs that are mostly one-letter
-runs start from a slice-assigned letter+`1` interleaving and patch in the
-few longer runs, which are located with a big-int XOR diff whose zero bytes
-mark equal neighbours; denser inputs use a tight byte loop that skips whole
-512-byte blocks of a single repeated letter.
+pure Python 3.13 allows. An 8 KB sample picks the method: a single run is
+answered by one equality check; a short period with no equal neighbours is
+verified whole and answered by repeating one encoded period; mostly
+one-letter runs start from a slice-assigned letter+`1` interleaving and patch
+in the few longer runs, located with a big-int XOR diff whose zero bytes mark
+equal neighbours; two-letter inputs reuse cached encodings of 8-byte chunks,
+which repeat constantly; everything else runs a tight byte loop that skips
+whole 512-byte blocks of a single repeated letter. Each fast path falls back
+to the byte loop if the sample misled it.
